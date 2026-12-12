@@ -111,8 +111,8 @@ Her satırda: **Tespit edilen eksiklik – Yapılan düzeltme – Son durum**.
 
 | Madde | Durum |
 | --- | --- |
-| GitHub deposu ve README (kurulum, teknolojiler, yapılandırma, entegrasyonlar) | README.md hazır; gizli bilgi içermez. Depo öğrenci tarafından oluşturulup gönderilecek. |
-| Canlı ortam | README "Canlıya alma" bölümü, `SDS.API/Dockerfile`, `sds-client/vercel.json` hazır; yayınlama öğrenci hesabıyla yapılacak. |
+| GitHub deposu ve README (kurulum, teknolojiler, yapılandırma, entegrasyonlar) | https://github.com/BoonyBoon/sinav-basarisi-analiz-sistemi (herkese açık; gizli anahtar, şifre veya öğrenci verisi içermez). |
+| Canlı ortam | Arayüz: https://sds-sinav-analiz.vercel.app · API: https://sds-sinav-analiz.runasp.net (HTTPS zorunlu, CORS yalnızca arayüz adresine açık, gizli değerler sunucu ortam değişkenlerinde). |
 | Temiz sistem | Deneme kullanıcıları ve örnek veriler oluşturulmuyor; yalnızca Dekanlık ve Bölüm Başkanı hesapları geçici şifreyle açılıyor. |
 | Rol bazlı kullanım kılavuzları | `KULLANIM_KILAVUZU.md` |
 | Tanıtım videosu, teslim e-postası | Öğrenci tarafından hazırlanacak. |

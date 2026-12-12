@@ -10,6 +10,8 @@ raporların Bölüm Başkanlığına gönderilip onaylandığı web uygulaması.
 | Yapay zeka | Google Gemini API (cevap anahtarı çıkarma, kitapçık eşleştirme önerisi, soru–öğrenme çıktısı eşleştirme, sınav genel değerlendirmesi). Yapay zeka **isteğe bağlıdır**; anahtar tanımlı değilse bütün işlemler elle yapılabilir. |
 | Bologna | Üniversite Bologna Bilgi Paketi sayfalarından ders öğrenme çıktılarının içe aktarılması |
 
+**Canlı sürüm:** https://sds-sinav-analiz.vercel.app (arayüz, Vercel) · API: https://sds-sinav-analiz.runasp.net (MonsterASP.NET, MSSQL, Let's Encrypt HTTPS)
+
 ## Klasör yapısı
 
 ```
@@ -105,7 +107,9 @@ API ve SQL Server için: Azure App Service + Azure SQL (ücretsiz katman), Monst
 2. **API:** `SDS.API/Dockerfile` ile (Render/Koyeb "Docker" servis türü, kök dizin `SDS.API`) veya `dotnet publish -c Release` çıktısıyla yayınlayın. Ortam değişkenleri:
    `ConnectionStrings__DefaultConnection`, `JwtSettings__Secret`, `AiSettings__GeminiApiKey` (isteğe bağlı), `Cors__AllowedOrigins__0=https://<istemci-adresi>`, `Database__AutoDetectLocalSqlServer=false`.
 3. **İstemci:** Vercel'de kök dizin `sds-client`, derleme komutu `npm run build`, çıktı `dist`, ortam değişkeni `VITE_API_URL=https://<api-adresi>/api`. `vercel.json` sayfa yenilemede yönlendirmeyi sağlar.
-4. API günlüğünden ilk geçici şifreleri alın, Dekanlık ve Bölüm Başkanı hesaplarıyla giriş yapıp şifreleri değiştirin.
+4. API günlüğünden ilk geçici şifreleri alın (veya `Seed__InitialPassword` ile verin), Dekanlık ve Bölüm Başkanı hesaplarıyla giriş yapıp şifreleri değiştirin.
+
+Mevcut canlı kurulum: API MonsterASP.NET ücretsiz planında (`dotnet publish -c Release -r win-x86 --self-contained false`, ortam değişkenleri sunucudaki `web.config` içinde, HTTPS yönlendirmesi açık); arayüz Vercel'de (`VITE_API_URL=https://sds-sinav-analiz.runasp.net/api`).
 
 ## Temel iş akışı
 
