@@ -32,3 +32,6 @@ _yedek_*/
 test_data/
 TestFiles/
 .claude/
+
+# Canlı yayın paketi ve gizli ayarlar (yalnızca yerelde)
+_canli/
