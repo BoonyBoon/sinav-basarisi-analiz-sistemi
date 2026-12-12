@@ -115,5 +115,5 @@ Her satırda: **Tespit edilen eksiklik – Yapılan düzeltme – Son durum**.
 | GitHub deposu ve README (kurulum, teknolojiler, yapılandırma, entegrasyonlar) | https://github.com/BoonyBoon/sinav-basarisi-analiz-sistemi (herkese açık; gizli anahtar, şifre veya öğrenci verisi içermez). |
 | Canlı ortam | Arayüz: https://sds-sinav-analiz.vercel.app · API: https://sds-sinav-analiz.runasp.net (HTTPS zorunlu, CORS yalnızca arayüz adresine açık, gizli değerler sunucu ortam değişkenlerinde). |
 | Temiz sistem | Kurulumda deneme kullanıcısı ve örnek veri oluşturulmuyor; yalnızca Dekanlık ve Bölüm Başkanı hesapları geçici şifreyle açılıyor. Canlı ortamın uçtan uca testinde kullanılan deneme sınavı, sentetik öğrenci kayıtları ve test amaçlı ders ataması teslimden önce kaldırıldı. Kılavuzdaki ekran görüntüleri canlı sistemden değil, ayrı bir yerel deneme veritabanından alındı. |
-| Rol bazlı kullanım kılavuzları | `SDS_Kullanim_Kilavuzu.docx` ve `.pdf` (45 sayfa, 52 ekran görüntülü; Dekanlık, Bölüm Başkanı, Öğretim Elemanı ve Yardımcı Öğretim Elemanı için adım adım), kısa özet `KULLANIM_KILAVUZU.md` |
+| Rol bazlı kullanım kılavuzları | `SDS_Kullanim_Kilavuzu.docx` ve `.pdf` (45 sayfa, 52 ekran görüntülü; Dekanlık, Bölüm Başkanı, Öğretim Elemanı ve Yardımcı Öğretim Elemanı için adım adım) |
 | Tanıtım videosu, teslim e-postası | Öğrenci tarafından hazırlanacak. |

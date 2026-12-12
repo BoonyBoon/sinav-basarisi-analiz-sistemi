@@ -3,6 +3,9 @@
 Fakültelerde yapılan sınavların optik okuma sonuçlarını değerlendiren; soru, öğrenme çıktısı (Bologna), kitapçık ve dönem bazında analiz raporu üreten,
 raporların Bölüm Başkanlığına gönderilip onaylandığı web uygulaması.
 
+- **Canlı sistem:** https://sds-sinav-analiz.vercel.app
+- **Kullanım kılavuzu (ekran görüntülü, rol bazlı):** [SDS_Kullanim_Kilavuzu.pdf](SDS_Kullanim_Kilavuzu.pdf) · [Word](SDS_Kullanim_Kilavuzu.docx)
+
 | Katman | Teknoloji |
 | --- | --- |
 | Sunucu (API) | ASP.NET Core 9 Web API, Entity Framework Core 9, Microsoft SQL Server, JWT kimlik doğrulama, ClosedXML (Excel), HtmlAgilityPack (Bologna) |
