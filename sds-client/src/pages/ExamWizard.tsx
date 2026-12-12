@@ -525,7 +525,7 @@ export const ExamWizard: React.FC = () => {
       const target = clampQuestion(bookletMappings[booklet]?.[q] ?? q);
       seen.set(target, [...(seen.get(target) || []), q]);
       const om = optionMaps[booklet]?.[q];
-      if (om && !isValidOptionMap(om)) errors.push(`${booklet}-S${q}: şık eşlemesi "${om}" geçersiz (tek harf, ör. D, veya tam eşleme, ör. CADBE).`);
+      if (om && !isValidOptionMap(om)) errors.push(`${booklet}${q}: şık sırası "${om}" geçersiz (tek harf, ör. D, veya beş harf, ör. CADBE).`);
     }
     seen.forEach((qs, target) => {
       if (qs.length > 1) errors.push(`A-S${target} birden fazla soruya eşlenmiş (${qs.map(q => `${booklet}-S${q}`).join(', ')}).`);
@@ -535,7 +535,7 @@ export const ExamWizard: React.FC = () => {
   const slaveBooklets = booklets.filter(b => b !== 'A');
   const allMappingIssues = slaveBooklets.flatMap(b => [
     ...bookletMappingErrors(b),
-    ...(bookletMismatches(b).length > 0 ? [`${b} kitapçığı: girilen eşleştirmeye göre A'dan beklenen şık ile optikteki ${b} anahtarı şu sorularda farklı: ${bookletMismatches(b).map(q => `S${q}`).join(', ')}. ${b} kitapçığının sorularının A'daki karşılıklarını (ve gerekiyorsa şık eşlemesini) giriniz.`] : [])
+    ...(bookletMismatches(b).length > 0 ? [`${b} kitapçığı: ${bookletMismatches(b).map(q => `${b}${q}`).join(', ')} sorularının eşleştirmesi optikteki ${b} anahtarıyla uyuşmuyor.`] : [])
   ]);
   const buildBookletMappingsPayload = () => {
     const safeCount = Math.max(1, questionCount || 25);
@@ -1827,48 +1827,50 @@ export const ExamWizard: React.FC = () => {
             ) : (
               /* SLAVE (B, C, D... KİTAPÇIKLARI): A Kitapçığı Soru Numarası Eşleştirme Grid'i */
               <div className="mb-8">
-                <div className="mb-4 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 text-xs text-amber-950 dark:text-amber-200 flex items-center space-x-2.5">
-                  <Info className="w-4 h-4 text-brand-yellow flex-shrink-0" />
-                  <span>
-                    <strong>{activeBooklet} Kitapçığı Eşleştirmesi:</strong> A kitapçığı ana kitapçıktır. Her {activeBooklet} sorusunun A'daki karşılığını seçiniz. Şıkların sırası da farklıysa
-                    "Şık eşlemesi" alanına {activeBooklet} kitapçığındaki A, B, C, D, E şıklarının A kitapçığındaki karşılıklarını sırayla yazınız (örn. <strong>CADBE</strong>: bu kitapçığın A şıkkı = ana kitapçığın C şıkkı). Boş bırakılırsa şık sırası aynı kabul edilir.
-                  </span>
-                </div>
-
-                {hasOwnOpticalKey(activeBooklet) && bookletMismatches(activeBooklet).length > 0 && (
-                  <div className="mb-4 p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/30 border border-red-300 dark:border-red-800 text-xs text-red-950 dark:text-red-100 space-y-1.5">
-                    <p className="m-0 font-bold">Optikteki {activeBooklet} anahtarı, A kitapçığıyla bire bir aynı değil: {activeBooklet} kitapçığında sorular ve/veya şıklar karıştırılmış.</p>
-                    <p className="m-0">
-                      <strong>Puanlama etkilenmez:</strong> {activeBooklet} kitapçığı alan öğrenciler, optikteki {activeBooklet} anahtar satırına göre puanlanır.
-                      Bu eşleştirme yalnızca analizler içindir: sistemin "{activeBooklet} kitapçığının 1. sorusu, A kitapçığının kaçıncı sorusu?" bilgisini bilmesi gerekir ki
-                      soru, çeldirici ve öğrenme çıktısı analizlerinde aynı soruyu tek soru olarak birleştirebilsin. Bu bilgi optik dosyasında bulunmaz.
-                    </p>
-                    <p className="m-0">
-                      Kırmızı kutularda <strong>"A'dan beklenen"</strong>, seçtiğiniz eşleştirmeye göre {activeBooklet} kitapçığında doğru olması gereken şıktır;
-                      <strong> "Optik anahtar"</strong> ise optik dosyadaki {activeBooklet} anahtar satırının o soru için söylediğidir. İkisi aynı olduğunda kutu normale döner.
-                      Eşleştirmeyi {activeBooklet} kitapçığına bakarak elle girin veya yukarıdan A ve {activeBooklet} soru dosyalarını yükleyip <strong>"eşleştirmesini AI ile öner"</strong> düğmesini kullanın.
-                      "Şık eşlemesi" alanına tek harf yazarsanız (ör. <strong>D</strong>) bu, "{activeBooklet} kitapçığında bu sorunun doğru şıkkı D" anlamına gelir.
+                {/* Kısa açıklama: ne yapılacağı ve neden */}
+                <div className="mb-4 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 text-[13px] text-amber-950 dark:text-amber-100 flex items-start gap-2.5">
+                  <Info className="w-4 h-4 mt-0.5 text-brand-yellow flex-shrink-0" />
+                  <div className="space-y-1">
+                    <p className="m-0"><strong>{activeBooklet} kitapçığındaki her sorunun, A kitapçığında kaçıncı soru olduğunu seçin.</strong></p>
+                    <p className="m-0 text-amber-900/80 dark:text-amber-200/80">
+                      {hasOwnOpticalKey(activeBooklet)
+                        ? <>Notlar etkilenmez: {activeBooklet} kitapçığı optikteki kendi anahtarıyla puanlanır. Bu eşleştirme yalnızca aynı soruyu analizlerde birleştirmek içindir.</>
+                        : <>{activeBooklet} kitapçığının doğru cevapları, seçtiğiniz A sorusunun cevabından alınır.</>}
                     </p>
                   </div>
-                )}
+                </div>
 
                 {hasOwnOpticalKey(activeBooklet) && (
-                  <div id="wizard-step2-no-booklet-file" className="mb-4 p-3.5 rounded-2xl bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 text-xs space-y-2.5">
-                    <p className="m-0 font-bold text-gray-800 dark:text-gray-100">Kitapçık dosyanız yoksa:</p>
-                    <div className="flex flex-wrap items-center gap-2">
+                  <div id="wizard-step2-no-booklet-file" className="mb-4 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                    <div className="p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 flex flex-col gap-2">
+                      <p className="m-0 font-bold text-gray-800 dark:text-gray-100">Sorular aynı sırada, yalnızca şıklar karışık</p>
                       <button type="button" onClick={() => handleFillOptionMapsFromOptical(activeBooklet)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg ring-1 ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-900 font-semibold cursor-pointer">
-                        Soru sırası A ile aynı, yalnızca şıklar karışık: şık eşlemesini optikten doldur
+                        className="self-start px-3 py-1.5 rounded-lg bg-brand-yellow text-brand-dark font-bold cursor-pointer hover:brightness-95">
+                        Optikten otomatik doldur
                       </button>
                     </div>
-                    <label className="flex items-start gap-2 cursor-pointer">
+                    <div className="p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60">
+                      <p className="m-0 font-bold text-gray-800 dark:text-gray-100">A ve {activeBooklet} soru kâğıtları elinizde</p>
+                      <p className="m-0 mt-1 text-gray-600 dark:text-gray-300">Yukarıdan iki dosyayı yükleyip <strong>“A ↔ {activeBooklet} eşleştirmesini AI ile öner”</strong> düğmesine basın; sonucu aşağıda kontrol edin.</p>
+                    </div>
+                    <label className={`p-3 rounded-xl border flex items-start gap-2 cursor-pointer ${unknownMappingBooklets[activeBooklet] ? 'border-brand-yellow bg-amber-50 dark:bg-amber-950/30' : 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60'}`}>
                       <input type="checkbox" className="mt-0.5 w-4 h-4" checked={!!unknownMappingBooklets[activeBooklet]}
                         onChange={(e) => { setBookletMappingsApproved(false); setUnknownMappingBooklets(prev => ({ ...prev, [activeBooklet]: e.target.checked })); }} />
                       <span className="text-gray-700 dark:text-gray-200">
-                        <strong>{activeBooklet} kitapçığının sorularının A'daki karşılığını bilmiyorum.</strong> {activeBooklet} kitapçığı optikteki kendi anahtarıyla puanlanır;
-                        ancak soru analizlerinde {activeBooklet} sorusu A'daki aynı numaralı soruyla birleştirilir ve raporda "kitapçık eşleştirmesi bilinmiyor" uyarısı yer alır.
+                        <strong className="block text-gray-800 dark:text-gray-100">Eşleştirmeyi bilmiyorum</strong>
+                        Sorular numarasına göre birleştirilir; raporda bu durum belirtilir.
                       </span>
                     </label>
+                  </div>
+                )}
+
+                {hasOwnOpticalKey(activeBooklet) && !unknownMappingBooklets[activeBooklet] && bookletMismatches(activeBooklet).length > 0 && (
+                  <div className="mb-4 p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/30 border border-red-300 dark:border-red-800 text-[13px] text-red-950 dark:text-red-100">
+                    <p className="m-0 font-bold">
+                      {bookletMismatches(activeBooklet).length} soruda eşleştirme optikteki {activeBooklet} anahtarıyla uyuşmuyor:{' '}
+                      {bookletMismatches(activeBooklet).map(q => `${activeBooklet}${q}`).join(', ')}
+                    </p>
+                    <p className="m-0 mt-1">Kırmızı kartlarda seçilen A sorusunun cevabı, optikteki {activeBooklet} cevabıyla tutmuyor. Doğru A sorusunu seçin; şıklar da karışıksa “Şık sırası” alanını doldurun.</p>
                   </div>
                 )}
 
@@ -1893,49 +1895,60 @@ export const ExamWizard: React.FC = () => {
                           ? 'bg-red-50 dark:bg-red-950/30 border-red-400 dark:border-red-800'
                           : flagged ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-400 dark:border-amber-700' : 'bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700'}`}
                       >
-                        <div className="flex items-center space-x-1.5 text-xs font-bold text-gray-700 dark:text-gray-200">
-                          <span className="px-2 py-1 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300 font-bold">
-                            {activeBooklet}-S{qNum}
-                          </span>
-                          <span className="text-gray-400">=</span>
-                          <span className="text-xs text-gray-500 dark:text-gray-400">A-Soru:</span>
-                        </div>
-
-                        <div className="flex items-center space-x-1.5">
-                          <select
-                            value={clampedMappedA}
-                            onChange={(e) => handleBookletQuestionMapChange(activeBooklet, qNum, Number(e.target.value))}
-                            className="px-2 py-1 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-[13px] font-medium text-brand-dark dark:text-white focus:border-brand-yellow outline-none cursor-pointer focus:ring-4 focus:ring-brand-yellow/15 transition-shadow"
-                          >
-                            {Array.from({ length: questionCount || 25 }, (_, aIdx) => (
-                              <option key={aIdx + 1} value={aIdx + 1}>
-                                {aIdx + 1}
-                              </option>
-                            ))}
-                          </select>
+                        <div className="w-full flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 text-xs font-bold text-gray-700 dark:text-gray-200">
+                            <span className="px-2 py-1 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300">
+                              {activeBooklet}{qNum}
+                            </span>
+                            <span className="text-gray-400" aria-hidden="true">→</span>
+                            <span className="text-gray-500 dark:text-gray-400 font-semibold">A</span>
+                            <select
+                              value={clampedMappedA}
+                              aria-label={`${activeBooklet} kitapçığı ${qNum}. sorunun A kitapçığındaki karşılığı`}
+                              onChange={(e) => handleBookletQuestionMapChange(activeBooklet, qNum, Number(e.target.value))}
+                              className="px-2 py-1 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-[13px] font-medium text-brand-dark dark:text-white focus:border-brand-yellow outline-none cursor-pointer focus:ring-4 focus:ring-brand-yellow/15 transition-shadow"
+                            >
+                              {Array.from({ length: questionCount || 25 }, (_, aIdx) => (
+                                <option key={aIdx + 1} value={aIdx + 1}>
+                                  {aIdx + 1}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
                           <span
-                            title={`A Kitapçığı ${clampedMappedA}. sorunun doğru cevabı: ${masterAns}`}
-                            className="px-2 py-1 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-xs font-bold border border-emerald-200 dark:border-emerald-800"
+                            title={`A kitapçığı ${clampedMappedA}. sorunun doğru cevabı`}
+                            className="text-[11px] text-gray-500 dark:text-gray-400"
                           >
-                            {masterAns}
+                            A cevabı <strong className="text-emerald-700 dark:text-emerald-400">{masterAns}</strong>
                           </span>
                         </div>
-                        <div className="w-full flex items-center justify-between gap-2 text-[11px]">
-                          <label className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
-                            Şık eşlemesi
+                        <div className="w-full flex items-center justify-between gap-2 text-[11px] pt-2 border-t border-gray-200/70 dark:border-gray-700/70">
+                          <label className="flex items-center gap-1 whitespace-nowrap text-gray-500 dark:text-gray-400" title={`Şıklar da karışıksa: ${activeBooklet} kitapçığındaki A, B, C, D, E şıklarının A kitapçığındaki karşılıklarını sırayla yazın (ör. CADBE). Boş bırakılırsa şık sırası aynı kabul edilir.`}>
+                            Şık sırası
                             <input
                               type="text"
                               value={optionMapValue}
-                              placeholder="ABCDE"
-                              aria-label={`${activeBooklet}-S${qNum} şık eşlemesi`}
+                              placeholder="aynı"
+                              aria-label={`${activeBooklet}${qNum} şık sırası`}
                               onChange={(e) => handleOptionMapChange(activeBooklet, qNum, e.target.value)}
                               className={`w-16 px-1.5 py-0.5 rounded-md border font-mono uppercase bg-white dark:bg-gray-800 ${optionMapInvalid ? 'border-red-500' : 'border-gray-300 dark:border-gray-700'}`}
                             />
                           </label>
-                          <span className="font-semibold text-gray-700 dark:text-gray-200" title="Bu kitapçıkta doğru kabul edilecek şık">
-                            {ownKeyItem ? "A'dan beklenen" : `${activeBooklet} doğru`}: <strong>{localAns}</strong>
-                            {ownKeyItem && <span className={mismatch ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}> · optik anahtar: {ownKeyItem.options.join(',')}{mismatch ? ' ✗' : ' ✓'}</span>}
-                          </span>
+                          {ownKeyItem && !unknownMappingBooklets[activeBooklet] ? (
+                            mismatch ? (
+                              <span className="font-semibold text-right text-red-600 dark:text-red-400" title={`Seçtiğiniz eşleştirmeye göre beklenen ${localAns}, optikteki ${activeBooklet} anahtarında ${ownKeyItem.options.join(',')}`}>
+                                Beklenen {localAns} · optikte {ownKeyItem.options.join(',')} ✗
+                              </span>
+                            ) : (
+                              <span className="font-semibold text-emerald-700 dark:text-emerald-400" title="Seçilen eşleştirme optikteki anahtarla uyumlu">
+                                Cevap {localAns} ✓
+                              </span>
+                            )
+                          ) : (
+                            <span className="font-semibold text-gray-700 dark:text-gray-200" title="Bu kitapçıkta doğru kabul edilecek şık">
+                              {activeBooklet} cevabı: <strong>{localAns}</strong>
+                            </span>
+                          )}
                         </div>
                       </div>
                     );

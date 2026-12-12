@@ -30,7 +30,7 @@ Tüm kullanıcılar için ortak:
 1. **Sınav ekleme:** Ders sayfasında sınav türünü seçip sihirbazı başlatın.
    - *Adım 1:* Optik dosyası (.txt/.dat) ve sınıf listesi (.xlsx) yükleyin.
    - *Adım 2 – Cevap anahtarı:* Her kitapçığın soru dosyasını (PDF/Word) seçin. Anahtarı üç yoldan biriyle girin: **AI ile kitapçıktan çıkar**, şıkları **elle işaretle** veya optikteki **anahtar satırını / bir optik satırını** kullan. Yapay zekanın okuyamadığı sorular sarı ile işaretlenir.
-   - *Birden fazla kitapçık:* B, C… sekmesinde her sorunun A'daki karşılığını ve gerekiyorsa **şık eşlemesini** (ör. `CADBE` = bu kitapçığın A şıkkı ana kitapçığın C şıkkıdır) girin veya **AI ile öner** düğmesini kullanın. Kırmızı satırlar tutarsızlık gösterir.
+   - *Birden fazla kitapçık:* B, C… sekmesinde her sorunun A'daki karşılığını seçin. Sorular aynı sıradaysa **Optikten otomatik doldur**, iki soru kâğıdı da elinizdeyse **AI ile öner**, bilmiyorsanız **Eşleştirmeyi bilmiyorum** seçeneğini kullanın. Şıklar da karışıksa **Şık sırası** alanına yazın (ör. `CADBE` = bu kitapçığın A şıkkı ana kitapçığın C şıkkıdır). Kırmızı kart, optikteki anahtarla uyuşmayan sorudur; notlar her durumda optikteki kendi anahtarıyla hesaplanır.
    - **Değerlendirme Öncesi Onay** kutularını işaretlemeden sonraki adıma geçilemez.
    - *Adım 3:* Optik–liste eşleşmelerini, şüpheli eşleşmeleri kontrol edin.
    - *Adım 4:* Puanları inceleyin; gerekirse not bileşenleri (proje, quiz… grup içi toplam %100) ve bonus (öğrenci başına en fazla 10 puan) girin. Her not değişikliği gerekçe ister ve kayda geçer.

@@ -199,10 +199,10 @@ const WIZARD_STEP2 = (): Step[] => [
     'Her kitapçığın soru dosyasını (PDF/Word) seçin. Anahtar: (1) "AI ile çıkar" ile kitapçıktan, (2) şıkları elle işaretleyerek, (3) optikteki 000000000 satırından veya bir optik satırı seçerek girilir. Yapay zekanın okuyamadığı sorular sarı işaretlenir, tahmin yapılmaz. Kitapçık dosyaları sınavla birlikte saklanır.'),
   s('#wizard-step2-booklets', 'Kitapçıklar (A / B / C…)',
     'A ana kitapçıktır. B, C… sekmesinde her sorunun A\'daki karşılığı ve şık sırası eşleştirilir; böylece analizlerde aynı soru tek soru sayılır.'),
-  s('#wizard-step2-no-booklet-file', 'Kitapçık Dosyanız Yoksa',
-    'Soru sırası aynı ve yalnızca şıklar karışıksa tek tıkla optikteki anahtardan doldurun. Soru sırasını bilmiyorsanız bunu işaretleyin: kitapçık kendi anahtarıyla puanlanır, raporda uyarı yer alır.'),
+  s('#wizard-step2-no-booklet-file', 'Eşleştirme Yolları',
+    'Üç yol var: sorular aynı sıradaysa "Optikten otomatik doldur"; iki soru kâğıdı da elinizdeyse yapay zekâ önerisi; hiç bilmiyorsanız "Eşleştirmeyi bilmiyorum". Notlar her durumda optikteki kendi anahtarıyla hesaplanır.'),
   s('#wizard-step2-grid', 'Cevap Anahtarı / Eşleştirme Tablosu',
-    'A sekmesinde şıkları işaretleyin ("İptal" seçilen soruda herkes tam puan alır). B, C… sekmesinde "Şık eşlemesi" alanına tek harf (bu kitapçıkta doğru şık, ör. D) veya tam eşleme (ör. CADBE) yazılabilir. Kırmızı kutu, optik anahtarla tutarsızlık demektir.', 'top'),
+    'A sekmesinde şıkları işaretleyin ("İptal" seçilen soruda herkes tam puan alır). B, C… sekmesinde her sorunun A\'daki karşılığını seçin; şıklar da karışıksa "Şık sırası" alanına yazın (ör. CADBE). Kırmızı kart, optikteki anahtarla uyuşmayan sorudur.', 'top'),
   s('#wizard-step2-approval', 'Değerlendirme Öncesi Onay',
     'Cevap anahtarını ve (birden fazla kitapçık varsa) kitapçık eşleştirmesini onaylamadan değerlendirmeye geçilemez. Anahtarda yapılan her değişiklik onayı kaldırır.', 'top'),
   s('#wizard-step2-next-btn', 'Veri Eşleştirmeye Geç', 'Onaylanan anahtar sınav kesinleşirken onaylayanın adıyla kaydedilir.', 'top')
