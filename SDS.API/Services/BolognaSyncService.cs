@@ -25,7 +25,13 @@ public class BolognaSyncService : IBolognaSyncService, IBolognaScraperService
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<BolognaSyncService> _logger;
 
-    private const string BolognaBaseUrl = "https://bologna.selcuk.edu.tr";
+    private const string DefaultBolognaBaseUrl = "https://bologna.selcuk.edu.tr";
+
+    /// <summary>
+    /// Bologna sitesinin kök adresi. Barındırma sunucusunun IP adresi üniversite tarafından engellenirse
+    /// <c>Bologna:BaseUrl</c> ile yalnızca Bologna sayfalarını ileten bir aktarıcı adresi verilebilir.
+    /// </summary>
+    private readonly string BolognaBaseUrl;
 
     // Selçuk Üniversitesi Teknoloji Fakültesi Resmi Lisans Programları
     private static readonly Dictionary<string, string> TeknolojiFakultesiProgramSlugs =
@@ -36,8 +42,11 @@ public class BolognaSyncService : IBolognaSyncService, IBolognaScraperService
     public BolognaSyncService(
         AppDbContext context,
         IHttpClientFactory httpClientFactory,
-        ILogger<BolognaSyncService> logger)
+        ILogger<BolognaSyncService> logger,
+        IConfiguration? configuration = null)
     {
+        var configured = configuration?["Bologna:BaseUrl"];
+        BolognaBaseUrl = string.IsNullOrWhiteSpace(configured) ? DefaultBolognaBaseUrl : configured.Trim().TrimEnd('/');
         _context = context;
         _httpClientFactory = httpClientFactory;
         _logger = logger;
