@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-brand-bg text-brand-dark dark:bg-[#070a12] dark:text-gray-100 min-h-screen antialiased transition-colors duration-200;
+    font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    @apply bg-brand-yellow/35 text-brand-dark dark:text-white;
+  }
+
+  /* Klavye ile gezinmede belirgin, fareyle tıklamada görünmez odak halkası */
+  :focus-visible {
+    outline: 2px solid #F5A623;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  input[type='number'] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* İnce, temaya uyumlu kaydırma çubuğu */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: rgba(148, 163, 184, 0.4);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(148, 163, 184, 0.7);
+  }
+}
+
+@layer utilities {
+  .animate-in {
+    animation: sds-fade-in 160ms ease-out;
+  }
+}
+
+@keyframes sds-fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

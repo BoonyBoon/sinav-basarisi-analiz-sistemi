@@ -1,0 +1,34 @@
+# Derleme çıktıları
+**/bin/
+**/obj/
+sds-client/node_modules/
+sds-client/dist/
+*.log
+
+# Gizli bilgiler (API anahtarları, JWT anahtarı, bağlantı dizeleri) depoya KONMAZ
+.env
+.env.*
+!.env.example
+**/appsettings.*.local.json
+**/secrets.json
+*.pfx
+
+# Yerel yedekler ve kişisel dosyalar
+_yedek_*/
+/appsettings.json
+/npm
+/BMU_Proje_SonKontroller_ve_Teslim_Gereksinimleri.pdf
+/Sinav_Basarisi_Analiz_Degerlendirme_Sistemi_Yonerge.docx
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+.claude/settings.local.json
+
+# Öğrenci adı/numarası içerebilecek test dosyaları (KVKK) ve yerel araç ayarları depoya konmaz
+test_data/
+TestFiles/
+.claude/
