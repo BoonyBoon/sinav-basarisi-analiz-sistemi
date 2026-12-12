@@ -1,5 +1,7 @@
 # SDS Kullanım Kılavuzu (Rol Bazlı)
 
+> Ekran görüntülü, adım adım ayrıntılı kılavuz: **SDS_Kullanim_Kilavuzu.docx** (Word) ve **SDS_Kullanim_Kilavuzu.pdf** (PDF). Bu dosya kısa özettir.
+
 Tüm kullanıcılar için ortak:
 - İlk girişte ve şifre sıfırlamasından sonra size verilen geçici şifreyi değiştirmeniz istenir. Yeni şifre en az 8 karakter olmalı, harf ve rakam içermeli; yaygın şifreler (ör. `Sifre123`, `Selcuk2026`) ve adınızı/kullanıcı adınızı içeren şifreler kabul edilmez.
 - Üst menüdeki **Raporlar** sayfası görebildiğiniz sınav analiz raporlarını ve durumlarını, **İşlem Kayıtları** sayfası yetkiniz dahilindeki işlemleri listeler.
