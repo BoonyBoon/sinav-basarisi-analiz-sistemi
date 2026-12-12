@@ -1848,6 +1848,10 @@ export const ExamWizard: React.FC = () => {
                         className="self-start px-3 py-1.5 rounded-lg bg-brand-yellow text-brand-dark font-bold cursor-pointer hover:brightness-95">
                         Optikten otomatik doldur
                       </button>
+                      <p className="m-0 text-gray-600 dark:text-gray-300">
+                        Optikte yalnızca doğru şık bulunur; bu yüzden yalnızca doğru şık yazılır. Diğer şıkların yeri de değiştiyse
+                        çeldirici analizinin doğru olması için o soruya beş harfin tamamını yazın (ör. <strong>CADBE</strong>).
+                      </p>
                     </div>
                     <div className="p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60">
                       <p className="m-0 font-bold text-gray-800 dark:text-gray-100">A ve {activeBooklet} soru kâğıtları elinizde</p>
@@ -1923,7 +1927,7 @@ export const ExamWizard: React.FC = () => {
                           </span>
                         </div>
                         <div className="w-full flex items-center justify-between gap-2 text-[11px] pt-2 border-t border-gray-200/70 dark:border-gray-700/70">
-                          <label className="flex items-center gap-1 whitespace-nowrap text-gray-500 dark:text-gray-400" title={`Şıklar da karışıksa: ${activeBooklet} kitapçığındaki A, B, C, D, E şıklarının A kitapçığındaki karşılıklarını sırayla yazın (ör. CADBE). Boş bırakılırsa şık sırası aynı kabul edilir.`}>
+                          <label className="flex items-center gap-1 whitespace-nowrap text-gray-500 dark:text-gray-400" title={`Boş: şıklar A ile aynı sırada.\nTek harf (ör. D): yalnızca doğru şık değişmiş; diğer şıklar yerinde kabul edilir.\nBeş harf (ör. CADBE): ${activeBooklet} kitapçığındaki A, B, C, D, E şıklarının A kitapçığındaki karşılıkları; çeldirici analizi için en doğrusu.`}>
                             Şık sırası
                             <input
                               type="text"
