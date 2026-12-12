@@ -75,6 +75,8 @@ npm run dev
 | `AiSettings:GeminiModel` | Kullanılacak model; erişilemezse yedek modeller denenir |
 | `Cors:AllowedOrigins` / `Cors__AllowedOrigins__0` | İstemcinin yayınlandığı adres(ler) |
 | `Database:AutoDetectLocalSqlServer` / `Database__AutoDetectLocalSqlServer` | Yerelde SQL Server örneğini otomatik bulma. Canlıda `false` olmalıdır. |
+| `Bologna:SnapshotPath` / `Bologna__SnapshotPath` | İsteğe bağlı. Bologna sunucusuna bağlanılamazsa okunacak kaydedilmiş sayfa klasörü (aşağıdaki nota bakın). |
+| `Bologna:BaseUrl` | İsteğe bağlı. Bologna kök adresi (varsayılan `https://bologna.selcuk.edu.tr`). |
 | `Seed:InitialPassword` | Boş bırakılırsa ilk hesaplar için rastgele geçici şifre üretilip **yalnızca sunucu günlüğüne** bir kez yazılır |
 | `Seed:CreateDemoUsers` | `false` (varsayılan): deneme kullanıcıları oluşturulmaz |
 | `EmailSettings:*` | Şifre sıfırlama e-postası için SMTP (isteğe bağlı) |
@@ -110,6 +112,8 @@ API ve SQL Server için: Azure App Service + Azure SQL (ücretsiz katman), Monst
 4. API günlüğünden ilk geçici şifreleri alın (veya `Seed__InitialPassword` ile verin), Dekanlık ve Bölüm Başkanı hesaplarıyla giriş yapıp şifreleri değiştirin.
 
 Mevcut canlı kurulum: API MonsterASP.NET ücretsiz planında (`dotnet publish -c Release -r win-x86 --self-contained false`, ortam değişkenleri sunucudaki `web.config` içinde, HTTPS yönlendirmesi açık); arayüz Vercel'de (`VITE_API_URL=https://sds-sinav-analiz.runasp.net/api`).
+
+**Bologna erişimi hakkında not:** `bologna.selcuk.edu.tr` yurt dışındaki ve bulut barındırma IP adreslerinden (MonsterASP, Vercel Frankfurt ve ABD bölgeleri denendi) gelen bağlantıları reddediyor. Bu yüzden canlı sunucu Bologna'yı önce doğrudan dener; bağlantı kurulamazsa Türkiye'den kaydedilmiş sayfa kopyasını (`Bologna:SnapshotPath`) kullanır. Eski/yeni karşılaştırma ve Bölüm Başkanı onayı aynen çalışır; önizlemede kaynak "kaydedilmiş kopya, <tarih>" olarak gösterilir. Kopyayı yenilemek için Türkiye'deki bir bilgisayarda `python tools/bologna_kopya_kaydet.py bologna_kopya` çalıştırılıp klasör sunucudaki uygulama klasörüne yüklenir.
 
 ## Temel iş akışı
 

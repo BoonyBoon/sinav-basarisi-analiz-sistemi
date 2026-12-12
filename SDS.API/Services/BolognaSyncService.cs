@@ -32,6 +32,9 @@ public class BolognaSyncService : IBolognaSyncService, IBolognaScraperService
     /// <c>Bologna:BaseUrl</c> ile yalnızca Bologna sayfalarını ileten bir aktarıcı adresi verilebilir.
     /// </summary>
     private readonly string BolognaBaseUrl;
+    private readonly string? _snapshotPath;
+    private readonly string? _snapshotRecordPath;
+    private BolognaSnapshotHandler? _snapshotHandler;
 
     // Selçuk Üniversitesi Teknoloji Fakültesi Resmi Lisans Programları
     private static readonly Dictionary<string, string> TeknolojiFakultesiProgramSlugs =
@@ -47,6 +50,8 @@ public class BolognaSyncService : IBolognaSyncService, IBolognaScraperService
     {
         var configured = configuration?["Bologna:BaseUrl"];
         BolognaBaseUrl = string.IsNullOrWhiteSpace(configured) ? DefaultBolognaBaseUrl : configured.Trim().TrimEnd('/');
+        _snapshotPath = ResolvePath(configuration?["Bologna:SnapshotPath"]);
+        _snapshotRecordPath = ResolvePath(configuration?["Bologna:SnapshotRecordPath"]);
         _context = context;
         _httpClientFactory = httpClientFactory;
         _logger = logger;
@@ -91,6 +96,11 @@ public class BolognaSyncService : IBolognaSyncService, IBolognaScraperService
                     {
                         _logger.LogInformation("Canlı Bologna sayfasından ({Department}) {Count} ders ayrıştırıldı. Öğrenme çıktıları (ÖÇ) çekiliyor...", cleanDept, scrapedCourses.Count);
                         await FetchOutcomesForCoursesAsync(client, scrapedCourses, programSlug, cancellationToken);
+                        if (_snapshotHandler?.SnapshotUsedAtUtc is DateTime snapAt)
+                        {
+                            // Bologna sunucusu bu sunucunun IP adresini reddettiği için kaydedilmiş kopya kullanıldı.
+                            _lastScrapeSourceInfo = $"bologna.selcuk.edu.tr (kaydedilmiş kopya, {snapAt.ToLocalTime():dd.MM.yyyy})";
+                        }
                         return scrapedCourses;
                     }
 
@@ -885,7 +895,13 @@ public class BolognaSyncService : IBolognaSyncService, IBolognaScraperService
     /// <summary>
     /// Tarayıcı benzeri başlıklarla HttpClient oluşturur. Sertifika doğrulaması kapatılmaz.
     /// </summary>
-    private static HttpClient CreateBolognaHttpClient()
+    private static string? ResolvePath(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return null;
+        return Path.IsPathRooted(path) ? path : Path.Combine(AppContext.BaseDirectory, path);
+    }
+
+    private HttpClient CreateBolognaHttpClient()
     {
         var handler = new SocketsHttpHandler
         {
@@ -897,7 +913,14 @@ public class BolognaSyncService : IBolognaSyncService, IBolognaScraperService
             PooledConnectionLifetime = TimeSpan.FromMinutes(5)
         };
 
-        var client = new HttpClient(handler)
+        HttpMessageHandler pipeline = handler;
+        if (_snapshotPath != null || _snapshotRecordPath != null)
+        {
+            _snapshotHandler = new BolognaSnapshotHandler(handler, _snapshotPath, _snapshotRecordPath);
+            pipeline = _snapshotHandler;
+        }
+
+        var client = new HttpClient(pipeline)
         {
             // Süre sınırları istek başına FetchHtmlAsync içinde uygulanır.
             Timeout = Timeout.InfiniteTimeSpan

@@ -106,6 +106,7 @@ Her satırda: **Tespit edilen eksiklik – Yapılan düzeltme – Son durum**.
 | Bazı hata yanıtlarında veritabanı hata ayrıntısı istemciye gönderiliyordu. | Ayrıntı yalnızca sunucu günlüğüne yazılıyor; istemciye genel mesaj dönüyor. | Tamamlandı |
 | Boş gövdeli istekle notlandırma yönetmeliği varsayılana dönebiliyordu; harf aralıkları doğrulanmıyordu. | Aralık gönderilmeyen istek reddediliyor; aralıklar 0–100, çakışmasız ve tekrarsız olmalı. | Tamamlandı (test edildi) |
 | API yanıtlarında güvenlik başlıkları yoktu. | `nosniff`, `X-Frame-Options`, `Referrer-Policy`, CSP, canlıda HSTS; sunucu başlığı gizlendi. | Tamamlandı |
+| Canlı sunucuda Bologna'dan ders çekilemiyordu (üniversite sunucusu barındırma IP adresini reddediyor). | Sunucu önce canlı Bologna'yı dener; erişilemezse Türkiye'den kaydedilmiş sayfa kopyasını kullanır (5 bölüm, 450 sayfa). Karşılaştırma ve onay akışı değişmedi; kaynak önizlemede belirtilir. Kopya `tools/bologna_kopya_kaydet.py` ile yenilenir. | Tamamlandı |
 
 ## Teslim kapsamı
 
