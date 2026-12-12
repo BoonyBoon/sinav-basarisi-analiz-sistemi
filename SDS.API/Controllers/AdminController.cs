@@ -1180,6 +1180,11 @@ public class AdminController : ControllerBase
         var (summaries, message) = await BolognaFacultyRunner.ApplyAsync(
             _bolognaScraperService, departments, currentUser.Id, request?.ResolveCourses(),
             syncWithoutPreview: false, request?.BolognaEndpoint, _logger, HttpContext.RequestAborted);
+        await _context.AddAuditAsync(currentUser, "BolognaSyncApplied", "Department", BolognaFacultyRunner.LabelFor(departments),
+            newValue: $"{summaries.Sum(x => x.AddedCoursesCount)} ders eklendi, {summaries.Sum(x => x.UpdatedCoursesCount)} ders güncellendi, " +
+                      $"{summaries.Sum(x => x.SyncedOutcomesCount)} öğrenme çıktısı; hata: {summaries.Sum(x => x.FailedCount) + summaries.Count(x => !x.Success)}",
+            department: currentUser.Department, ipAddress: HttpContext.Connection.RemoteIpAddress?.ToString());
+        await _context.SaveChangesAsync();
         return Ok(BuildApplyResponse(departments, summaries, message));
     }
 

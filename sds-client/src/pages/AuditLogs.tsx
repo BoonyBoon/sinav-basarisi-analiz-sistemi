@@ -54,6 +54,7 @@ export const ACTION_LABELS: Record<string, string> = {
   AcademicTermStatusChanged: 'Dönem durumu değişti',
   CourseInstructorAssigned: 'Derse öğretim elemanı atandı',
   CourseDeleted: 'Ders silindi',
+  BolognaSyncApplied: "Bologna'dan dersler aktarıldı",
   AssistantAssigned: 'Yardımcı öğretim elemanı atandı',
   AssistantRemoved: 'Yardımcı öğretim elemanı kaldırıldı',
   OpticalTemplateCreated: 'Optik şablon oluşturuldu',

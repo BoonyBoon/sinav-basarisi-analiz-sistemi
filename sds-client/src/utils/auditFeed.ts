@@ -51,6 +51,7 @@ const ACTION: Record<string, { kind: AuditKind; title: string }> = {
   AssistantAssigned: { kind: 'staff', title: 'Yardımcı öğretim elemanı atandı' },
   AssistantRemoved: { kind: 'staff', title: 'Yardımcı öğretim elemanı kaldırıldı' },
   CourseDeleted: { kind: 'staff', title: 'Ders silindi' },
+  BolognaSyncApplied: { kind: 'rules', title: "Bologna'dan dersler aktarıldı" },
   AcademicTermOpened: { kind: 'term', title: 'Dönem açıldı' },
   AcademicTermStatusChanged: { kind: 'term', title: 'Dönem durumu değişti' },
   DeanRoleTransferred: { kind: 'role', title: 'Dekanlık devredildi' },
