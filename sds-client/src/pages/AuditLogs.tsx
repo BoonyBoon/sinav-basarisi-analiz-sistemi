@@ -41,6 +41,7 @@ export const ACTION_LABELS: Record<string, string> = {
   LoginFailed: 'Hatalı giriş denemesi',
   PasswordChanged: 'Şifre değiştirildi',
   InitialPasswordChanged: 'İlk giriş şifresi değiştirildi',
+  UserRemoved: 'Kullanıcı kaldırıldı',
   UserCreated: 'Kullanıcı oluşturuldu',
   UserDeleted: 'Kullanıcı silindi / pasife alındı',
   DeanRoleTransferred: 'Dekanlık devredildi',

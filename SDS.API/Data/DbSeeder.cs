@@ -185,47 +185,48 @@ public static class DbSeeder
             await context.SaveChangesAsync();
         }
 
-        // 5.1 Kişiselleştirilmiş Dekan (Role.Admin) Akademisyen Hesabı (Jenerik 'admin' ortak hesabı kaldırıldı)
-        var personalDean = await context.Users.FirstOrDefaultAsync(u =>
-            u.Email == "mustafa.acaroglu@selcuk.edu.tr" || u.Username == "mustafa.acaroglu");
-
-        bool hasAnotherActiveDean = await context.Users.AnyAsync(u =>
-            u.Role == UserRole.Admin &&
-            u.Email != "admin@selcuk.edu.tr" &&
-            u.Username != "admin" &&
-            u.Email != "mustafa.acaroglu@selcuk.edu.tr");
+        // 5.1 Dekanlık hesabı: kodda gerçek bir kişinin adı tutulmaz. Sistemde aktif hiçbir dekan yoksa
+        // (yalnızca temiz kurulumda) kişisel olmayan "dekanlik" hesabı açılır; ilk girişte şifre değişikliği zorunludur.
+        // Dekanlık "Dekanlık Yetkisini Devret" ile gerçek kişiye devredildikten sonra bu hesap pasife alınabilir.
+        var personalDean = await context.Users
+            .Where(u => u.Role == UserRole.Admin && u.IsActive &&
+                        u.Username != "admin" && u.Email != "admin@selcuk.edu.tr" &&
+                        u.Username != LegacyDeanUsername && u.Email != LegacyDeanEmail)
+            .OrderBy(u => u.Id)
+            .FirstOrDefaultAsync();
 
         if (personalDean == null)
         {
-            personalDean = new User
+            personalDean = await context.Users.FirstOrDefaultAsync(u => u.Username == "dekanlik" || u.Email == "dekanlik@selcuk.edu.tr");
+            if (personalDean == null)
             {
-                Username = "mustafa.acaroglu",
-                Email = "mustafa.acaroglu@selcuk.edu.tr",
-                PasswordHash = NewInitialPasswordHash("mustafa.acaroglu"),
-                FullName = "Mustafa Acaroğlu",
-                Title = "Prof. Dr.",
-                Department = "Makine Mühendisliği",
-                Role = hasAnotherActiveDean ? UserRole.Instructor : UserRole.Admin,
-                MustChangePassword = true,
-                IsActive = true,
-                IsProtected = !hasAnotherActiveDean,
-                CreatedAt = DateTime.UtcNow
-            };
-
-            await context.Users.AddAsync(personalDean);
-            await context.SaveChangesAsync();
-        }
-        else
-        {
-            // Sistemde hiç dekan kalmadıysa (tekil dekan kuralı) kişisel dekan hesabı yeniden dekan yapılır.
-            // Dekanlık devredilmişse (başka aktif dekan varsa) hiçbir değişiklik yapılmaz; yeni dekan üretilmez.
-            if (!hasAnotherActiveDean && personalDean.Role != UserRole.Admin)
+                personalDean = new User
+                {
+                    Username = "dekanlik",
+                    Email = "dekanlik@selcuk.edu.tr",
+                    PasswordHash = NewInitialPasswordHash("dekanlik"),
+                    FullName = "Dekanlık Yöneticisi",
+                    Title = null,
+                    Department = "Makine Mühendisliği",
+                    Role = UserRole.Admin,
+                    MustChangePassword = true,
+                    IsActive = true,
+                    IsProtected = true,
+                    CreatedAt = DateTime.UtcNow
+                };
+                await context.Users.AddAsync(personalDean);
+            }
+            else
             {
                 personalDean.Role = UserRole.Admin;
+                personalDean.IsActive = true;
                 personalDean.IsProtected = true;
             }
             await context.SaveChangesAsync();
         }
+
+        // 5.2 Önceki sürümlerde gerçek bir kişinin adıyla tohumlanan eski dekanlık hesabı kaldırılır.
+        await RemoveLegacyDeanAsync(context, personalDean, logger);
 
         // Veritabanında önceden kalmış jenerik 'admin' / 'admin@selcuk.edu.tr' ortak hesabı varsa bağımlılıklarını aktarıp TAMAMEN SİL
         var genericAdmins = await context.Users
@@ -282,6 +283,104 @@ public static class DbSeeder
 
         // Not: Önceki sürümde tohumlanan sahte "onay bekleyen şifre sıfırlama talebi" artık oluşturulmaz.
         await context.SaveChangesAsync();
+    }
+
+    private const string LegacyDeanUsername = "mustafa.acaroglu";
+    private const string LegacyDeanEmail = "mustafa.acaroglu@selcuk.edu.tr";
+    private const string AnonymizedName = "Silinmiş kullanıcı (eski dekanlık hesabı)";
+
+    /// <summary>
+    /// Eski sürümlerde gerçek bir kişinin adıyla oluşturulan dekanlık hesabını bağımlılıklarıyla birlikte güvenle kaldırır.
+    /// Ders atamaları boşaltılır, kişisel bildirim ve şifre talepleri silinir; işlem kayıtları korunur ancak
+    /// kayıtlardaki ad anonimleştirilir. Hesap hâlâ tek dekansa hiçbir şey yapılmaz.
+    /// </summary>
+    private static async Task RemoveLegacyDeanAsync(AppDbContext context, User currentDean, ILogger? logger)
+    {
+        var legacy = await context.Users.FirstOrDefaultAsync(u => u.Username == LegacyDeanUsername || u.Email == LegacyDeanEmail);
+        if (legacy == null || legacy.Id == currentDean.Id) return;
+
+        var names = new[] { $"{legacy.Title} {legacy.FullName}".Trim(), legacy.FullName, legacy.Email, legacy.Username }
+            .Where(n => !string.IsNullOrWhiteSpace(n)).Distinct().ToArray();
+        string? Anon(string? text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            foreach (var n in names) text = text.Replace(n, AnonymizedName, StringComparison.OrdinalIgnoreCase);
+            return text;
+        }
+        bool Has(string? text) => !string.IsNullOrEmpty(text) && names.Any(n => text.Contains(n, StringComparison.OrdinalIgnoreCase));
+
+        await using var tx = await context.Database.BeginTransactionAsync();
+        int id = legacy.Id;
+
+        foreach (var c in await context.Courses.Where(c => c.InstructorId == id || c.AssistantInstructorId == id).ToListAsync())
+        {
+            if (c.InstructorId == id) { c.InstructorId = null; c.IsInstructorAssigned = false; }
+            if (c.AssistantInstructorId == id) c.AssistantInstructorId = null;
+        }
+        foreach (var c in (await context.Courses.Where(c => c.TermReportSentByUserName != null).ToListAsync()).Where(c => Has(c.TermReportSentByUserName)))
+            c.TermReportSentByUserName = Anon(c.TermReportSentByUserName);
+
+        foreach (var e in await context.Exams.Where(e => e.CreatedById == id).ToListAsync())
+            e.CreatedById = currentDean.Id; // Sınavlar korunur; yalnızca silinen hesaba bağlılık kaldırılır
+        foreach (var e in await context.Exams.ToListAsync())
+        {
+            e.AnswerKeyApprovedByUserName = Anon(e.AnswerKeyApprovedByUserName);
+            e.GeneralEvaluationUpdatedByUserName = Anon(e.GeneralEvaluationUpdatedByUserName);
+            e.ReportSubmittedByUserName = Anon(e.ReportSubmittedByUserName);
+            e.ReportReviewedByUserName = Anon(e.ReportReviewedByUserName);
+        }
+        foreach (var sc in await context.ScoreChanges.ToListAsync())
+        {
+            if (sc.ChangedByUserId == id) sc.ChangedByUserId = currentDean.Id;
+            sc.ChangedByUserName = Anon(sc.ChangedByUserName) ?? string.Empty;
+        }
+        foreach (var d in await context.ExamDocuments.ToListAsync())
+        {
+            if (d.UploadedByUserId == id) d.UploadedByUserId = null;
+            d.UploadedByUserName = Anon(d.UploadedByUserName) ?? string.Empty;
+        }
+        foreach (var a in await context.ExamArchiveSnapshots.ToListAsync())
+            a.ArchivedByUserName = Anon(a.ArchivedByUserName) ?? string.Empty;
+        foreach (var r in await context.AiImprovementRecommendations.ToListAsync())
+            r.UpdatedByUserName = Anon(r.UpdatedByUserName);
+
+        context.Notifications.RemoveRange(await context.Notifications.Where(n => n.UserId == id).ToListAsync());
+        foreach (var n in await context.Notifications.ToListAsync())
+        {
+            n.Title = Anon(n.Title) ?? string.Empty;
+            n.Message = Anon(n.Message) ?? string.Empty;
+        }
+
+        context.PasswordResetRequests.RemoveRange(await context.PasswordResetRequests.Where(r => r.UserId == id).ToListAsync());
+        foreach (var r in await context.PasswordResetRequests.Where(r => r.ApprovedByUserId == id).ToListAsync())
+            r.ApprovedByUserId = null;
+
+        foreach (var log in await context.AuditLogs.ToListAsync())
+        {
+            if (log.UserId == id) log.UserId = null;
+            log.UserName = Anon(log.UserName) ?? string.Empty;
+            log.OldValue = Anon(log.OldValue);
+            log.NewValue = Anon(log.NewValue);
+            log.Reason = Anon(log.Reason);
+        }
+
+        await context.SaveChangesAsync();
+        context.Users.Remove(legacy);
+        await context.SaveChangesAsync();
+
+        await context.AuditLogs.AddAsync(new AuditLog
+        {
+            CreatedAt = DateTime.UtcNow,
+            UserName = "Sistem",
+            UserRole = "System",
+            Action = "UserRemoved",
+            EntityType = "User",
+            EntityId = id.ToString(),
+            Reason = "Gerçek bir kişiyi temsil eden eski dekanlık hesabı kaldırıldı; geçmiş kayıtlar korunarak ad anonimleştirildi."
+        });
+        await context.SaveChangesAsync();
+        await tx.CommitAsync();
+        logger?.LogInformation("[SDS Seed] Eski dekanlık hesabı (Id={Id}) kaldırıldı ve kayıtlarda anonimleştirildi.", id);
     }
 
     public static async Task ReconcileTechnologyFacultyDepartmentsAsync(AppDbContext context, ILogger? logger = null)

@@ -92,13 +92,14 @@ Temiz kurulumda yalnızca iki hesap oluşturulur, başka hiçbir kullanıcı, de
 
 | Hesap | Rol |
 | --- | --- |
-| `mustafa.acaroglu` | Dekanlık |
+| `dekanlik` (Dekanlık Yöneticisi) | Dekanlık; yalnızca sistemde hiç dekan yoksa oluşturulur |
 | `ahmet.yilmaz` | Bölüm Başkanı (Bilgisayar Mühendisliği) |
 
 - İlk geçici şifreler sunucu günlüğünde `[SDS Seed] ... ilk geçici şifre` satırında görünür (veya `Seed:InitialPassword` ile verilir).
 - İlk girişte ve her şifre sıfırlamasından sonra **şifre değişikliği zorunludur**; değiştirilene kadar API diğer istekleri `403 PASSWORD_CHANGE_REQUIRED` ile reddeder.
 - Yaygın / tahmin edilebilir şifreler (ör. `123456`, `Sifre123`, kullanıcı adını içeren şifreler) kabul edilmez.
 - Diğer kullanıcılar (öğretim elemanı, yardımcı) Bölüm Başkanı tarafından geçici şifreyle oluşturulur.
+- `dekanlik` kişisel olmayan bir başlangıç hesabıdır: kurulumdan sonra gerçek dekan için hesap açılıp **Dekanlık Yetkisini Devret** ile yetki devredilmelidir. Devirden sonra hesap Öğretim Elemanı rolüne geçer ve pasife alınabilir.
 
 ## Canlıya alma (örnek)
 
